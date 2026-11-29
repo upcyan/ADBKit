@@ -9,10 +9,12 @@
 - **USB 安装** — 一键开关（支持 MIUI / HyperOS）
 - **USB 调试安全设置** — 一键开关
 - **无线调试** — 一键开关，显示当前可连接的 `IP:端口`。Android 17 / HyperOS 不再把端口写进系统属性，App 会依次尝试系统属性 → `dumpsys adb` → mDNS 广播反查，**无 Root 也能拿到端口**
+- **多网卡地址** — 本机所有可达 IP 都会列出（Wi-Fi / 以太网 / 热点优先，VPN 排后）。开 VPN 时不再只显示 `10.x` 那条，局域网 `192.168.x` 同样可见，副地址点一下即复制
 - **系统页面跳转** — 设置页可直接跳转到系统的 USB 调试 / 无线调试 / 开发者选项页
 - **快捷磁贴** — 5 个 Quick Settings Tile，下拉控制中心即可操作
 - **长按磁贴打开应用** — 长按任意磁贴即可跳转打开 App
 - **内存管理** — 遵循公平运行内存机制，磁贴操作完自动退出，不常驻后台
+- **检查更新** — 设置页一键比对 GitHub Releases，发现新版给出下载入口
 
 ## 界面
 
@@ -38,8 +40,8 @@
   - 无 Root：用 adb 授权下面两条权限后，开发者选项 / USB 调试 / 无线调试的开关、状态、端口都能用
 
 ```sh
-adb shell pm grant com.lxithral.adbtools android.permission.WRITE_SECURE_SETTINGS
-adb shell pm grant com.lxithral.adbtools android.permission.DUMP
+adb shell pm grant com.upcyan.adbtools android.permission.WRITE_SECURE_SETTINGS
+adb shell pm grant com.upcyan.adbtools android.permission.DUMP
 ```
 
 ## 安装
@@ -47,6 +49,8 @@ adb shell pm grant com.lxithral.adbtools android.permission.DUMP
 从 [Releases](../../releases) 下载 `ADBKit-release.apk` 安装。
 
 > 1.0.5 起更换了签名密钥，从 1.0.4 及更早版本升级请先卸载旧版再安装。
+>
+> 新版包名改为 `com.upcyan.adbtools`，与旧包 `com.lxithral.adbtools` 不是同一个 App：升级前请先卸载旧版，装好新包后需要重新用 adb 授予上面两条权限。
 
 ## 构建
 

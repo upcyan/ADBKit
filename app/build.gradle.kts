@@ -22,15 +22,15 @@ plugins {
 }
 
 android {
-    namespace = "com.lxithral.adbtools"
+    namespace = "com.upcyan.adbtools"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.lxithral.adbtools"
+        applicationId = "com.upcyan.adbtools"
         minSdk = 33
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.0.10"
+        versionCode = 11
+        versionName = "1.0.11"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
