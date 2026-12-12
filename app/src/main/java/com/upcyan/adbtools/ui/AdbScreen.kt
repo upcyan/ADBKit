@@ -217,12 +217,10 @@ fun HomeContent(viewModel: AdbViewModel, padding: PaddingValues, scrollBehavior:
                     title = "无线调试",
                     summary = when {
                         !viewModel.developerOptionsEnabled -> "请先开启开发者选项"
-                        viewModel.wirelessAdbEnabled && viewModel.ipAddresses.isEmpty() ->
-                            "已开启（未检测到可用 IP）"
-                        viewModel.wirelessAdbEnabled && viewModel.port.isNotEmpty() ->
-                            endpointSummary(viewModel.ipAddresses, viewModel.port)
-                        viewModel.wirelessAdbEnabled -> "已开启 · 端口获取中…"
-                        else -> "已关闭"
+                        !viewModel.wirelessAdbEnabled -> "已关闭"
+                        viewModel.ipAddresses.isEmpty() -> "已开启 · 未检测到 IP"
+                        viewModel.port.isEmpty() -> "已开启 · 端口获取中…"
+                        else -> "已开启"
                     },
                     checked = viewModel.wirelessAdbEnabled,
                     enabled = viewModel.developerOptionsEnabled,
@@ -236,35 +234,37 @@ fun HomeContent(viewModel: AdbViewModel, padding: PaddingValues, scrollBehavior:
                         )
                     }
                 )
-                // 多网卡 / 开 VPN 时把每个地址都列出来，副地址点一下即可复制
-                val context = LocalContext.current
                 if (viewModel.wirelessAdbEnabled) {
-                    viewModel.ipAddresses.drop(1).forEachIndexed { index, ip ->
-                        val endpoint = if (viewModel.port.isNotEmpty()) "$ip:${viewModel.port}" else ip
+                    val context = LocalContext.current
+                    val port = viewModel.port
+                    viewModel.ipAddresses.forEachIndexed { index, ip ->
+                        val endpoint = if (port.isNotEmpty()) "$ip:$port" else null
                         ArrowPreference(
-                            title = "无线调试地址 ${index + 2}",
-                            summary = endpoint,
-                            onClick = { copyEndpoint(context, endpoint) }
+                            title = "无线调试地址 ${index + 1}",
+                            summary = endpoint?.let { "$it · 点击复制" } ?: "$ip · 端口获取中…",
+                            onClick = {
+                                if (endpoint != null) {
+                                    copyEndpoint(context, endpoint)
+                                } else {
+                                    Toast.makeText(context, "端口获取中，请稍后再复制", Toast.LENGTH_SHORT).show()
+                                }
+                            }
                         )
                     }
+                    SystemPagePreference(
+                        title = "打开无线调试配对设置",
+                        summary = "在系统「无线调试」中选择「使用配对码配对设备」",
+                        page = SystemSettingsPage.WirelessDebugging
+                    )
                 }
             }
         }
     }
 }
 
-/** 复制副地址：VPN 与局域网并存时，用户往往要的是"另一条" */
 private fun copyEndpoint(context: Context, endpoint: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java)
     clipboard?.setPrimaryClip(ClipData.newPlainText("ADB 地址", endpoint))
-    Toast.makeText(context, "已复制 $endpoint", Toast.LENGTH_SHORT).show()
-}
-
-/** 主地址文案：多地址时顺带提示总数，不用展开也知道还有别的 */
-private fun endpointSummary(addresses: List<String>, port: String): String {
-    val primary = addresses.firstOrNull() ?: return "已开启 · 端口 $port"
-    val endpoint = "$primary:$port"
-    return if (addresses.size == 1) "已开启 ($endpoint)" else "已开启 ($endpoint 等 ${addresses.size} 个地址)"
 }
 
 @Composable
